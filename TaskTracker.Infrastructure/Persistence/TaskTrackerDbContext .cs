@@ -20,6 +20,7 @@ namespace TaskTracker.Infrastructure.Persistence
 
         public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

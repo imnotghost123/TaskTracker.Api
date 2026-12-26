@@ -22,12 +22,27 @@ namespace TaskTracker.Infrastructure.Repository
                 .FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        public Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken)
+        public async Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            // 1. Validate input
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                return null;
+            }
+
+            var normalizedUsername = username.Trim();
+
+            // 2. Get the user from the database (null if not found)
+            return await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == normalizedUsername, cancellationToken);
         }
 
-        public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
-    _context.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+        public async Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+        }
     }
 }

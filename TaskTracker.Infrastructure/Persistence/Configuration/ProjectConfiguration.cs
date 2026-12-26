@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System.Reflection.Emit;
 using TaskTracker.Domain.Entities;
+using TaskTracker.Domain.Event;
 namespace TaskTracker.Infrastructure.Persistence.Configuration
 {
     public class ProjectConfiguration : IEntityTypeConfiguration<Project>
@@ -23,6 +24,9 @@ namespace TaskTracker.Infrastructure.Persistence.Configuration
 
             builder.Property(p => p.CreatedAt)
                 .IsRequired();
+
+
+            builder.Ignore(p => p.Events);
 
             // Relationship: One Project has many Tasks
             builder.HasMany(p => p.Tasks)

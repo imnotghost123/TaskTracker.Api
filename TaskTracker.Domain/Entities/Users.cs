@@ -6,7 +6,7 @@ namespace TaskTracker.Domain.Entities
 {
     public class User
     {
-        public Guid Id { get; private set; }
+        public Guid Id { get;  set; }
 
         // ID from CentralAuth service
         public Guid ExternalUserId { get; private set; }
@@ -22,7 +22,7 @@ namespace TaskTracker.Domain.Entities
         public Guid? AssignedUserId { get; private set; }
 
         public void AssignTo(Guid userId) => AssignedUserId = userId;
-        private User() { }
+        public User() { }
 
         public static User Create(
             Guid externalUserId,

@@ -18,22 +18,22 @@ namespace TaskTracker.Infrastructure.Repositories
             _dbSet = context.Set<T>();
         }
 
-        public async Task<T?> GetByIdAsync(Guid id)
+        public async Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         {
             return await _dbSet.FindAsync(id);
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync()
+        public async Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken=default)
         {
             return await _dbSet.ToListAsync();
         }
 
-        public async Task AddAsync(T entity)
+        public async Task AddAsync(T entity, CancellationToken cancellationToken =default)
         {
             await _dbSet.AddAsync(entity);
         }
 
-        public void Update(T entity)
+        public void Update(T entity, CancellationToken cancellationToken = default)
         {
             _dbSet.Update(entity);
         }

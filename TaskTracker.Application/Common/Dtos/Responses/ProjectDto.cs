@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using TaskTracker.Application.Common.Dtos.Request;
 
-namespace TaskTracker.Application.Common.Dtos.Request
+namespace TaskTracker.Application.Common.Dtos.Responses
 {
     public class ProjectDto
     {
