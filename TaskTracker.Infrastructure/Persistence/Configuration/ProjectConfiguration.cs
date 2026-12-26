@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.Reflection.Emit;
 using TaskTracker.Domain.Entities;
 namespace TaskTracker.Infrastructure.Persistence.Configuration
 {
@@ -32,6 +33,7 @@ namespace TaskTracker.Infrastructure.Persistence.Configuration
             // Use the private backing field for the collection
             builder.Navigation(p => p.Tasks)
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         }
     }
 }

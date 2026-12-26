@@ -45,7 +45,13 @@
 //app.Run();
 
 
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
+using System.Text;
 using TaskTracker.Application;
+using TaskTracker.Application.Common.Interfaces;
 using TaskTracker.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,6 +60,54 @@ builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Jwt:Key is missing.");
+var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+.AddJwtBearer(options =>
+{
+    options.MapInboundClaims = false; // keep "sub" and "name" as they are
+
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+        TokenDecryptionKey = new SymmetricSecurityKey(SHA256.HashData(keyBytes)),
+        ClockSkew = TimeSpan.Zero
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        // read the token from the cookie
+        OnMessageReceived = context =>
+        {
+            context.Token = context.Request.Cookies["access_token"];
+            return Task.CompletedTask;
+        },
+
+        // the token must also exist in Redis
+        OnTokenValidated = async context =>
+        {
+            var service = context.HttpContext.RequestServices
+                .GetRequiredService<ITokenService>();
+            var userId = context.Principal?.FindFirst("sub")?.Value;
+            var token = context.Request.Cookies["access_token"];
+
+            if (userId is null || token is null ||
+                !await service.IsTokenActiveAsync(userId, token))
+            {
+                context.Fail("Token expired or revoked.");
+            }
+        }
+    };
+});
 
 var app = builder.Build();
 
@@ -68,3 +122,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+

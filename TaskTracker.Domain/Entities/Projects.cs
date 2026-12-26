@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using TaskTracker.Domain.Event;
 
 namespace TaskTracker.Domain.Entities
 {
@@ -18,7 +19,12 @@ namespace TaskTracker.Domain.Entities
 
         public IReadOnlyCollection<TaskItem> Tasks => _tasks.AsReadOnly();
 
+        public Guid AssignedUserId { get; set; }
+
         private Project() { }
+
+        private readonly List<ProjectAssignedEvent> _events = new();
+        public IReadOnlyCollection<ProjectAssignedEvent> Events => _events;
 
         public static Project Create(
             string name,
@@ -55,14 +61,25 @@ namespace TaskTracker.Domain.Entities
             return project;
         }
 
-        private void AddTask(TaskItem task)
-        {
-            if (task == null)
-                throw new ArgumentNullException(nameof(task));
 
-            _tasks.Add(task);
+
+
+
+
+        public void AssignTo(Guid userId)
+        {
+            if (userId == Guid.Empty)
+                throw new ArgumentException("UserId is required.", nameof(userId));
+
+            // already assigned to this worker: don't notify again
+            if (AssignedUserId == userId)
+                return;
+
+            AssignedUserId = userId;
+            _events.Add(new ProjectAssignedEvent(Id, Name, userId));
         }
 
+        public void ClearEvents() => _events.Clear();
     }
 
     public record TaskItemInput(

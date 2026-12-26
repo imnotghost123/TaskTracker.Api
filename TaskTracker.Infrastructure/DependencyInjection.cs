@@ -1,8 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure.Messaging.ServiceBus;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 using TaskTracker.Application.Common.Interfaces;
+using TaskTracker.Application.Common.Interfaces.MessageQueue;
 using TaskTracker.Application.Common.Interfaces.Resposibilities;
+using TaskTracker.Infrastructure.Auth;
+using TaskTracker.Infrastructure.External;
+
 
 //using TaskTracker.Application.Interfaces;
 using TaskTracker.Infrastructure.Persistence;
@@ -29,7 +35,22 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         //// Unit of Work
         //services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddSingleton(_ =>
+       new ServiceBusClient(
+           configuration.GetConnectionString("ServiceBus")
+       ));
+        services.AddSingleton<IMessagePublisher, ServiceBusPublisher>();
+        services.AddSingleton<IEmailService, SmtpEmailService>();
+        services.AddHostedService<ProjectAssignedConsumer>();
 
+
+        services.Configure<JwtSettings>(configuration.GetSection("Jwt"));
+        services.AddSingleton<IConnectionMultiplexer>(_ =>
+            ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
+
+        services.AddScoped<ITokenService, JwtTokenService>();
+        services.AddScoped<IPasswordService, PasswordService>();
         return services;
     }
 }
+

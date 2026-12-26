@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TaskTracker.Application.Services.Projects.Commands;
 
 namespace TaskTracker.Api.Controllers
@@ -16,5 +17,19 @@ namespace TaskTracker.Api.Controllers
 
             return Ok(result);
         }
+
+        [Authorize]
+        [HttpPut("{projectId:guid}/assign")]
+        public async Task<IActionResult> Assign(
+Guid projectId, [FromBody] Guid userId, CancellationToken ct)
+        {
+            var ok = await Mediator.Send(
+    new AssignProjectCommand { ProjectId = projectId, UserId = userId }, ct);
+
+            return ok ? NoContent() : NotFound();
+        }
     }
+
+
+
 }

@@ -15,6 +15,7 @@ namespace TaskTracker.Infrastructure.Repository
         public ITaskItemRepo taskItem { get; }
 
         public IProjectRepo project { get; }
+
         public UnitOfWork(
             TaskTrackerDbContext context,
             IUserRepo users,

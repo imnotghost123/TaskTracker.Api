@@ -17,6 +17,11 @@ namespace TaskTracker.Domain.Entities
 
         public DateTime CreatedAt { get; private set; }
 
+        public string Username { get; set; } = string.Empty;
+        public string PasswordHash { get; set; } = string.Empty;
+        public Guid? AssignedUserId { get; private set; }
+
+        public void AssignTo(Guid userId) => AssignedUserId = userId;
         private User() { }
 
         public static User Create(

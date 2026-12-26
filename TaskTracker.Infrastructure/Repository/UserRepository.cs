@@ -21,5 +21,13 @@ namespace TaskTracker.Infrastructure.Repository
             return await _dbSet
                 .FirstOrDefaultAsync(u => u.Email == email);
         }
+
+        public Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+    _context.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 }
