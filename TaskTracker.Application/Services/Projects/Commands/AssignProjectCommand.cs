@@ -35,15 +35,29 @@ namespace TaskTracker.Application.Services.Projects.Commands
                 return false;
 
             // 2. Assign (the domain records the event) and save
-            project.AssignTo(user.Id);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            // 3. Publish each event to the queue
-            foreach (var e in project.Events)
+            project.AssignProject(user.Id);
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            try
             {
-                await _publisher.PublishAsync(
-                    new ProjectAssignedMessage(e.ProjectId, e.ProjectName, user.Username, user.Email),
-                    cancellationToken);
+                // 2. Assign and save (not committed yet)
+                project.AssignProject(user.Id);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                // 3. Publish
+                foreach (var e in project.Events)
+                {
+                    await _publisher.PublishAsync(
+                        new ProjectAssignedMessage(e.ProjectId, e.ProjectName, user.Username, user.Email),
+                        cancellationToken);
+                }
+
+                // 4. Both worked
+                await _unitOfWork.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync(CancellationToken.None);
+                throw;
             }
 
             project.ClearEvents();

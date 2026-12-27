@@ -48,6 +48,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using System.Security.Cryptography;
 using System.Text;
 using TaskTracker.Application;
@@ -57,7 +58,21 @@ using TaskTracker.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste the token only, without the word 'Bearer'"
+    });
+
+    //options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    //{
+    //    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    //});
+});
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -93,19 +108,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         },
 
         // the token must also exist in Redis
-        OnTokenValidated = async context =>
-        {
-            var service = context.HttpContext.RequestServices
-                .GetRequiredService<ITokenService>();
-            var userId = context.Principal?.FindFirst("sub")?.Value;
-            var token = context.Request.Cookies["access_token"];
+        //OnTokenValidated = async context =>
+        //{
+        //    var service = context.HttpContext.RequestServices
+        //        .GetRequiredService<ITokenService>();
+        //    var userId = context.Principal?.FindFirst("sub")?.Value;
+        //    var token = context.Request.Cookies["access_token"];
 
-            if (userId is null || token is null ||
-                !await service.IsTokenActiveAsync(userId, token))
-            {
-                context.Fail("Token expired or revoked.");
-            }
-        }
+        //    if (userId is null || token is null ||
+        //        !await service.IsTokenActiveAsync(userId, token))
+        //    {
+        //        context.Fail("Token expired or revoked.");
+        //    }
+        //}
     };
 });
 

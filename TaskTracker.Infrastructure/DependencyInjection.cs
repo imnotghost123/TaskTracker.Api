@@ -50,6 +50,8 @@ public static class DependencyInjection
 
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IPasswordService, PasswordService>();
+
+        services.AddDistributedMemoryCache();
         return services;
     }
 }

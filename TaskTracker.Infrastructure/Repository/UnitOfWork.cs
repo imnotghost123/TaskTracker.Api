@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using TaskTracker.Application.Common.Interfaces;
@@ -10,7 +11,7 @@ namespace TaskTracker.Infrastructure.Repository
     public class UnitOfWork : IUnitOfWork
     {
         private readonly TaskTrackerDbContext _context;
-
+        private IDbContextTransaction? _transaction;
         public IUserRepo users { get; }
         public ITaskItemRepo taskItem { get; }
 
@@ -32,6 +33,26 @@ namespace TaskTracker.Infrastructure.Repository
             CancellationToken cancellationToken = default)
         {
             return _context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task BeginTransactionAsync(CancellationToken ct = default) =>
+    _transaction = await _context.Database.BeginTransactionAsync(ct);
+
+        public async Task CommitAsync(CancellationToken ct = default)
+        {
+            await _transaction!.CommitAsync(ct);
+            await _transaction.DisposeAsync();
+            _transaction = null;
+        }
+
+        public async Task RollbackAsync(CancellationToken ct = default)
+        {
+            if (_transaction is null) return;
+
+            await _transaction.RollbackAsync(ct);
+            await _transaction.DisposeAsync();
+            _transaction = null;
+            _context.ChangeTracker.Clear();
         }
     }
 }

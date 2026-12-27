@@ -12,6 +12,7 @@ namespace TaskTracker.Infrastructure.Persistence.Configuration
 
             // Primary Key
             builder.HasKey(t => t.Id);
+            builder.Property(t => t.Id).ValueGeneratedNever();
 
             // Properties
             builder.Property(t => t.Title)
@@ -33,18 +34,15 @@ namespace TaskTracker.Infrastructure.Persistence.Configuration
             builder.Property(t => t.CreatedAt)
                 .IsRequired();
 
-            // Relationship: Many Tasks belong to one Project
-            builder.HasOne(t => t.Project)
-                .WithMany(p => p.Tasks)
-                .HasForeignKey(t => t.ProjectId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             // Relationship: One User can be assigned many Tasks
             builder.HasOne(t => t.AssignedToUser)
                 .WithMany()
                 .HasForeignKey(t => t.AssignedToUserId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Only if TaskItem still has the Events property
+            builder.Ignore(t => t.Events);
         }
     }
 }

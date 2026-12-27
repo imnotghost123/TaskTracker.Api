@@ -24,7 +24,7 @@ namespace TaskTracker.Api.Controllers
                 SameSite = SameSiteMode.Strict
             });
 
-            return NoContent();
+            return Ok(new { accessToken = token });
         }
 
         //[Authorize]

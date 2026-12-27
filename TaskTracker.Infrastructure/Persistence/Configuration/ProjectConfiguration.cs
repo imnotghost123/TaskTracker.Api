@@ -1,8 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System.Reflection.Emit;
 using TaskTracker.Domain.Entities;
-using TaskTracker.Domain.Event;
+
 namespace TaskTracker.Infrastructure.Persistence.Configuration
 {
     public class ProjectConfiguration : IEntityTypeConfiguration<Project>
@@ -11,10 +10,9 @@ namespace TaskTracker.Infrastructure.Persistence.Configuration
         {
             builder.ToTable("Projects");
 
-            // Primary Key
             builder.HasKey(p => p.Id);
+            builder.Property(p => p.Id).ValueGeneratedNever();
 
-            // Properties
             builder.Property(p => p.Name)
                 .HasMaxLength(150)
                 .IsRequired();
@@ -25,19 +23,23 @@ namespace TaskTracker.Infrastructure.Persistence.Configuration
             builder.Property(p => p.CreatedAt)
                 .IsRequired();
 
-
             builder.Ignore(p => p.Events);
 
-            // Relationship: One Project has many Tasks
+            // One Project has many Tasks
             builder.HasMany(p => p.Tasks)
                 .WithOne(t => t.Project)
                 .HasForeignKey(t => t.ProjectId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            // Use the private backing field for the collection
             builder.Navigation(p => p.Tasks)
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
 
+            // One User can be assigned many Projects
+            builder.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(p => p.AssignedUserId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

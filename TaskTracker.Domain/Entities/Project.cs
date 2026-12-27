@@ -60,16 +60,25 @@ namespace TaskTracker.Domain.Entities
                 input.Title, input.Description, Id, input.Priority, input.DueDate));
         }
 
-        public void AssignTo(Guid userId)
+        /// <summary>
+        /// Assigns or reassigns the project.
+        /// Returns false if this user already has it.
+        /// </summary>
+        public bool AssignProject(Guid newUserId)
         {
-            if (userId == Guid.Empty)
-                throw new ArgumentException("UserId is required.", nameof(userId));
+            if (newUserId == Guid.Empty)
+                throw new ArgumentException("UserId is required.", nameof(newUserId));
 
-            if (AssignedUserId == userId)
-                return; // same user, don't notify again
+            if (AssignedUserId == newUserId)
+                return false; // no change, no email
 
-            AssignedUserId = userId;
-            _events.Add(new ProjectAssignedEvent(Id, Name, userId));
+            AssignedUserId = newUserId;
+
+            // Only the latest assignee should be notified
+            _events.Clear();
+            _events.Add(new ProjectAssignedEvent(Id, Name, newUserId));
+
+            return true;
         }
 
         public void ClearEvents() => _events.Clear();
