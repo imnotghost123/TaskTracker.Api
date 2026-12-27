@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/Test/" />
   <Folder Name="/UI/">
+    <Project Path="Application/Application.csproj" Id="0ebdc4b4-4015-41d2-9bcb-d806e80052d7" />
+    <Project Path="Infrastructure/Infrastructure.csproj" Id="7953643b-25d0-4dcc-99a0-5cf8e3169b94" />
     <Project Path="TaskTrackerUI/TaskTrackerUI.csproj" Id="22ecb51d-f066-45a8-9746-21b4c6fe85a6" />
   </Folder>
   <Project Path="TaskTracker.Api/TaskTracker.Api.csproj" />
